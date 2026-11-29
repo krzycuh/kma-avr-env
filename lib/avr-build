@@ -18,6 +18,7 @@ function print_help
     echo "  <plik.c>   pełna nazwa pliku źródłowego (np. main.c lub projects/main.c)"
     echo
     echo "Opcje:"
+    echo "  --mcu=<nazwa>  mikrokontroler (domyślnie: $AVR_MCU, np. --mcu=atmega328p)"
     echo "  --restart  zrestartuj mikrokontroler po flashu"
     echo "  --size     pokaż rozmiar sekcji podczas kompilacji"
     echo "  --trace    włącz szczegółowe śledzenie"
@@ -26,7 +27,7 @@ function print_help
     echo "Przykłady:"
     echo "  "(basename (status filename))" rpi_local main.c"
     echo "  "(basename (status filename))" rpi_local projects/main.c --size --restart"
-    echo "  "(basename (status filename))" rpi_local ../other-project/code.c"
+    echo "  "(basename (status filename))" rpi_local avr-app/gps-tracker.c --mcu=atmega328p --size"
     echo
     echo "Skrypt może być uruchamiany z dowolnego katalogu."
 end
@@ -37,6 +38,7 @@ set -l source_file ""
 set -l restart_flag 0
 set -l size_flag 0
 set -l trace_flag 0
+set -l mcu_arg ""
 
 set -l positional_count 0
 for arg in $argv
@@ -50,6 +52,8 @@ for arg in $argv
             set size_flag 1
         case --trace
             set trace_flag 1
+        case '--mcu=*'
+            set mcu_arg $arg
         case '*'
             set positional_count (math $positional_count + 1)
             if test $positional_count -eq 1
@@ -85,6 +89,9 @@ info "KROK 1/2: Kompilacja"
 info (separator)
 
 set -l compile_args "$source_file"
+if test -n "$mcu_arg"
+    set compile_args $compile_args $mcu_arg
+end
 if test $size_flag -eq 1
     set compile_args $compile_args --size
 end
@@ -112,6 +119,9 @@ info "KROK 2/2: Wgrywanie"
 info (separator)
 
 set -l upload_args $host "$hex_file"
+if test -n "$mcu_arg"
+    set upload_args $upload_args $mcu_arg
+end
 if test $restart_flag -eq 1
     set upload_args $upload_args --restart
 end

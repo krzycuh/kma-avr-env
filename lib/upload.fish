@@ -14,13 +14,14 @@ function print_help
     echo "  <plik.hex> pełna nazwa pliku HEX (np. target/main.hex)"
     echo
     echo "Opcje:"
+    echo "  --mcu=<nazwa>  mikrokontroler (domyślnie: $AVR_MCU, np. --mcu=atmega328p)"
     echo "  --restart  zrestartuj mikrokontroler po flashu"
     echo "  --trace    włącz szczegółowe śledzenie"
     echo "  -h, --help pokaż pomoc"
     echo
     echo "Przykłady:"
     echo "  "(basename (status filename))" rpi_local target/main.hex"
-    echo "  "(basename (status filename))" rpi_local target/main.hex --restart"
+    echo "  "(basename (status filename))" rpi_local target/main.hex --mcu=atmega328p"
 end
 
 # Parsowanie argumentów
@@ -28,6 +29,7 @@ set -l host ""
 set -l hex_file ""
 set -l restart_flag 0
 set -l trace_flag 0
+set -l mcu $AVR_MCU
 
 set -l positional_count 0
 for arg in $argv
@@ -39,6 +41,8 @@ for arg in $argv
             set restart_flag 1
         case --trace
             set trace_flag 1
+        case '--mcu=*'
+            set mcu (string replace -- '--mcu=' '' $arg)
         case '*'
             set positional_count (math $positional_count + 1)
             if test $positional_count -eq 1
@@ -78,7 +82,9 @@ set -l remote_projects_dir "~/avr-projects"
 set -l remote_hexfile_filename "$basename_file.hex"
 
 # Przygotowanie komendy avrdude na RPi (bez ścieżki - tylko nazwa pliku)
-set -l avrdude_cmd "sudo avrdude -v -C ~/avrdude.conf -c kma-at2313 -p attiny2313 -U flash:w:$remote_hexfile_filename:i"
+# Programator kma-at2313 to definicja pinów linuxgpio - jest niezależna od MCU,
+# więc ta sama działa dla ATtiny2313 i ATmega328P; zmienia się tylko -p
+set -l avrdude_cmd "sudo avrdude -v -C ~/avrdude.conf -c kma-at2313 -p $mcu -U flash:w:$remote_hexfile_filename:i"
 
 info "Wgrywanie $hex_file na $host"
 info "Katalog docelowy: $remote_projects_dir"
