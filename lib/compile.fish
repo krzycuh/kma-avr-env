@@ -13,6 +13,7 @@ function print_help
     echo "  <plik.c>   pełna nazwa pliku źródłowego (np. main.c)"
     echo
     echo "Opcje:"
+    echo "  --mcu=<nazwa>  mikrokontroler (domyślnie: $AVR_MCU, np. --mcu=atmega328p)"
     echo "  --size     pokaż rozmiar sekcji"
     echo "  --trace    włącz szczegółowe śledzenie"
     echo "  -h, --help pokaż pomoc"
@@ -20,12 +21,14 @@ function print_help
     echo "Przykłady:"
     echo "  "(basename (status filename))" main.c"
     echo "  "(basename (status filename))" main.c --size"
+    echo "  "(basename (status filename))" main.c --mcu=atmega328p --size"
 end
 
 # Parsowanie argumentów
 set -l source_file ""
 set -l size_flag 0
 set -l trace_flag 0
+set -l mcu $AVR_MCU
 
 for arg in $argv
     switch $arg
@@ -36,6 +39,8 @@ for arg in $argv
             set size_flag 1
         case --trace
             set trace_flag 1
+        case '--mcu=*'
+            set mcu (string replace -- '--mcu=' '' $arg)
         case '*'
             if test -z "$source_file"
                 set source_file $arg
@@ -71,8 +76,8 @@ if not test -d "$target_dir"
     or exit 1
 end
 
-# Konfiguracja projektu - używa wspólnych stałych
-set -l MCU $AVR_MCU
+# Konfiguracja projektu - MCU z opcji --mcu albo domyślny z common.fish
+set -l MCU $mcu
 set -l F_CPU $AVR_F_CPU
 set -l SOURCE "$source_file"
 set -l BINARY "$target_dir/$basename_file.bin"

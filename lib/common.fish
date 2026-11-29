@@ -51,6 +51,7 @@ function separator
 end
 
 # Wspólne stałe konfiguracyjne dla AVR
+# AVR_MCU to wartość domyślna - skrypty przyjmują --mcu=<nazwa> (np. --mcu=atmega328p)
 set -g AVR_MCU "attiny2313"
 set -g AVR_F_CPU "1000000UL"
 set -g AVR_CFLAGS "-std=c11 -Wall -Wextra -Wpedantic -g -Os -ffunction-sections -fdata-sections -fno-common -fshort-enums"

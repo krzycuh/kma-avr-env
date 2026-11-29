@@ -1,6 +1,6 @@
 # AVR Development Environment
 
-## Kompilacja i programowanie AVR (ATtiny2313)
+## Kompilacja i programowanie AVR (ATtiny2313, ATmega328P)
 
 Narzędzie `avr-build` kompiluje kod C (AVR-GCC) na macOS, generuje plik `.hex` i programuje mikrokontroler na Raspberry Pi przez SSH (z użyciem `avrdude`).
 
@@ -31,7 +31,10 @@ Narzędzie `avr-build` kompiluje kod C (AVR-GCC) na macOS, generuje plik `.hex` 
   - plik konfiguracyjny `~/avrdude.conf` 
   - konfiguracja programatora `kma-at2313`
 
-**Domyślne ustawienia:** ATtiny2313, F_CPU=1MHz
+**Domyślne ustawienia:** ATtiny2313, F_CPU=1MHz.
+Inny mikrokontroler wybierasz opcją `--mcu=` (np. `--mcu=atmega328p` dla projektu
+[kma-avr-tracker](https://github.com/krzycuh/kma-avr-tracker)) — definicja programatora
+`kma-at2313` (piny linuxgpio) jest niezależna od MCU i działa dla obu układów.
 
 ### Konfiguracja Raspberry Pi (GPIO/avrdude)
 
@@ -89,6 +92,8 @@ avr-build <host> <plik.c> [opcje]
 
 ### Opcje
 
+- `--mcu=<nazwa>`: mikrokontroler docelowy (domyślnie `attiny2313`; np. `--mcu=atmega328p`).
+  Wartość trafia do `avr-gcc -mmcu=...` oraz `avrdude -p ...`
 - `--verify`: weryfikuj po zaprogramowaniu
 - `--restart`: zrestartuj mikrokontroler po flashu (sekcja do dostosowania na RPi)
 - `--size`: pokaż rozmiary sekcji, zapisz mapę do `*.map`
@@ -104,8 +109,17 @@ avr-build rpi_local main.c --verify
 # Podgląd rozmiarów i restart po flashu
 avr-build rpi_local main.c --size --restart
 
+# ATmega328P (np. firmware trackera z repo kma-avr-tracker)
+avr-build rpi_local avr-app/gps-tracker.c --mcu=atmega328p --size
+
 # Diagnostyka
 avr-build rpi_local main.c --trace
+```
+
+Test wykrycia ATmega328P po stronie RPi (bez programowania):
+
+```bash
+sudo avrdude -v -C ~/avrdude.conf -c kma-at2313 -p atmega328p -n
 ```
 
 ### Co robi skrypt
